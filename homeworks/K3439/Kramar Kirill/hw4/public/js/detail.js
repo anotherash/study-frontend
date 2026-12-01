@@ -30,7 +30,7 @@ async function loadDetail() {
         button = document.createElement('button');
         button.id = id;
         button.className = 'btn btn-outline-success';
-        button.innerHTML = icon(iconId) + ' ' + label;
+        button.innerHTML = icon(iconId) + label;
         byId('actions').append(button);
       }
       button.setAttribute('aria-pressed', String(Boolean(existing)));

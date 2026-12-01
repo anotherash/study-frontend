@@ -99,3 +99,4 @@ li + li { margin-top: .4rem; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.btn .icon { margin-inline-end: .3em; }
