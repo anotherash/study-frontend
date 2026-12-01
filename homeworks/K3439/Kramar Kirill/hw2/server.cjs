@@ -49,6 +49,11 @@ app.use('/api', (req, res, next) => {
     const row = own.find(item => String(item.id) === id);
     return row ? res.json(row) : res.sendStatus(404);
   }
+  // Проверка владельца выполнена выше. Удаляем только выбранную связь.
+  if (req.method === 'DELETE' && relations.includes(resource)) {
+    app.db.get(resource).removeById(id).write();
+    return res.json({});
+  }
   if (req.method !== 'POST') return next();
   const user = app.db.get('users').getById(userId).value();
   if (!user) return res.sendStatus(401);
