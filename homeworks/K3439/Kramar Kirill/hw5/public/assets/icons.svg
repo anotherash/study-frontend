@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 6v6l4 2"/>
+  </symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24">
+    <path d="M6 3h12v18l-6-4-6 4z"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 24 24">
+    <path d="M12 20 4 12C-1 6 6 0 12 7c6-7 13-1 8 5z"/>
+  </symbol>
+  <symbol id="follow" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M2 20c0-7 14-7 14 0m3-14v6m-3-3h6"/>
+  </symbol>
+  <symbol id="comment" viewBox="0 0 24 24">
+    <path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/>
+  </symbol>
+</svg>

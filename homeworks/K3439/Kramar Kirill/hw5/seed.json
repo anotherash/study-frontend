@@ -1,0 +1,25 @@
+{
+  "recipes": [
+    {
+      "id": "penne",
+      "title": "Пенне аррабьята",
+      "description": "Паста в томатном соусе с чесноком, петрушкой и щепоткой чили.",
+      "image": "assets/penne.jpg",
+      "minutes": 25
+    },
+    {
+      "id": "salad",
+      "title": "Салат с киноа и курицей",
+      "description": "Тёплая киноа, сочная курица и свежие овощи с лимонной заправкой.",
+      "image": "assets/salad.jpg",
+      "minutes": 35
+    },
+    {
+      "id": "pancakes",
+      "title": "Панкейки с ягодами",
+      "description": "Небольшие пышные блинчики на молоке. Подавайте тёплыми с ягодами.",
+      "image": "assets/pancakes.jpg",
+      "minutes": 20
+    }
+  ]
+}
