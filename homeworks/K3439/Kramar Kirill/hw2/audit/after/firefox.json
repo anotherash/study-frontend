@@ -1,0 +1,37 @@
+{
+  "index": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  },
+  "register": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  },
+  "login": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  },
+  "profile": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  },
+  "recipe": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  },
+  "profile-member": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  },
+  "recipe-member": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": []
+  }
+}
