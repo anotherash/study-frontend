@@ -1,0 +1,118 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "liveSwitch": true,
+  "checks": [
+    {
+      "mode": "light",
+      "name": "Каталог",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 6.097929146298714
+    },
+    {
+      "mode": "light",
+      "name": "Вход",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 8.242006447558087
+    },
+    {
+      "mode": "light",
+      "name": "Регистрация",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 9.058879729296594
+    },
+    {
+      "mode": "light",
+      "name": "Кабинет гостя",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 9.058879729296594
+    },
+    {
+      "mode": "light",
+      "name": "Рецепт гостя",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 6.097929146298714
+    },
+    {
+      "mode": "light",
+      "name": "Кабинет пользователя",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 9.058879729296594
+    },
+    {
+      "mode": "light",
+      "name": "Рецепт пользователя",
+      "failures": [],
+      "scheme": "light",
+      "body": "rgb(252, 251, 247)",
+      "minimum": 6.097929146298714
+    },
+    {
+      "mode": "dark",
+      "name": "Каталог",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 7.986054879556978
+    },
+    {
+      "mode": "dark",
+      "name": "Вход",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 8.85574476588723
+    },
+    {
+      "mode": "dark",
+      "name": "Регистрация",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 9.776081431818849
+    },
+    {
+      "mode": "dark",
+      "name": "Кабинет гостя",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 9.776081431818849
+    },
+    {
+      "mode": "dark",
+      "name": "Рецепт гостя",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 9.675676481042885
+    },
+    {
+      "mode": "dark",
+      "name": "Кабинет пользователя",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 8.558956037739291
+    },
+    {
+      "mode": "dark",
+      "name": "Рецепт пользователя",
+      "failures": [],
+      "scheme": "dark",
+      "body": "rgb(23, 33, 29)",
+      "minimum": 9.675676481042885
+    }
+  ]
+}
