@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог рецептов | Кулинарная тетрадь</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="js/common.js"></script>
+  <script defer src="js/catalog.js"></script>
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#main">К содержанию</a>
+  <header class="site-nav">
+    <div class="container py-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <a class="brand text-decoration-none" href="index.html">Кулинарная тетрадь</a>
+      <nav class="d-flex gap-3 flex-wrap" aria-label="Основная навигация"><a href="index.html" aria-current="page">Каталог</a><a href="profile.html">Мой кабинет</a><a href="login.html">Вход</a></nav>
+    </div>
+  </header>
+  <main class="container py-5" id="main">
+    <h1>Каталог рецептов</h1>
+    <p class="lead mb-4">Выберите блюдо по вкусу или найдите рецепт из того, что есть дома.</p>
+    <form class="card filter-panel p-3 mb-4" id="filters" aria-label="Поиск и фильтры">
+      <div class="row g-3 align-items-end"><div class="col-12 col-sm-6 col-lg"><div><label class="form-label" for="query">Название</label><input class="form-control" id="query" name="query" type="search" placeholder="Например, пенне"></div></div><div class="col-12 col-sm-6 col-lg"><div><label class="form-label" for="type">Тип блюда</label><select class="form-select" id="type"><option value="">Все</option><option>Основное блюдо</option><option>Салат</option><option>Завтрак</option></select></div></div><div class="col-12 col-sm-6 col-lg"><div><label class="form-label" for="level">Сложность</label><select class="form-select" id="level"><option value="">Все</option><option>Легко</option><option>Средне</option></select></div></div><div class="col-12 col-sm-6 col-lg"><div><label class="form-label" for="ingredient">Ингредиент</label><input class="form-control" id="ingredient" name="ingredient" type="search" placeholder="Например, томаты"></div></div>
+        <div class="col-auto"><button class="btn btn-outline-secondary" type="reset">Сбросить</button></div>
+      </div>
+    </form>
+    <p class="meta" role="status" id="count"></p>
+    <div class="row g-4" id="cards"></div>
+  </main>
+</body>
+</html>
