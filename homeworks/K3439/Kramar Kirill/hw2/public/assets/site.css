@@ -17,3 +17,21 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.3rem); }
 .meta { color: #526459; font-size: .92rem; }
 li + li { margin-top: .4rem; }
 :focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+/* Ссылка позволяет сразу перейти к основной части любой страницы. */
+.skip-link {
+  display: block;
+  width: fit-content;
+  margin: .25rem auto .25rem max(1rem, calc((100% - 1096px) / 2));
+  color: #244e40;
+  background: #fcfbf7;
+}
+.btn-outline-success {
+  --bs-btn-color: #244e40;
+  --bs-btn-border-color: #244e40;
+  --bs-btn-hover-bg: #244e40;
+  --bs-btn-hover-border-color: #244e40;
+}
+.btn[aria-pressed="true"] { color: white; background: #244e40; }
+.btn[aria-pressed="true"]::before { content: "✓" / ""; margin-right: .4em; }
+.site-nav a:focus-visible { outline-color: white; }

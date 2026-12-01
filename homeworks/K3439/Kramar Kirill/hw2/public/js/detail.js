@@ -16,11 +16,11 @@ async function loadDetail() {
     byId('likes').textContent = 'Отметок «Нравится»: ' + likes.filter(row => row.recipeId === recipe.id).length;
     if (!currentUser) return;
     const actions = [
-      ['saved', saved, 'В избранное', 'Убрать из избранного'],
-      ['likes', likes, 'Нравится', 'Убрать лайк'],
-      ['following', following, 'Подписаться на автора', 'Отписаться']
+      ['saved', saved, 'В избранном'],
+      ['likes', likes, 'Нравится'],
+      ['following', following, 'Подписка на автора']
     ];
-    for (const [resource, rows, off, on] of actions) {
+    for (const [resource, rows, label] of actions) {
       if (resource === 'following' && recipe.userId === currentUser.id) continue;
       const existing = rows.find(row => row.userId === currentUser.id &&
         (resource === 'following' ? row.authorId === recipe.userId : row.recipeId === recipe.id));
@@ -32,10 +32,11 @@ async function loadDetail() {
         button.className = 'btn btn-outline-success';
         byId('actions').append(button);
       }
-      button.textContent = existing ? on : off;
+      button.textContent = label;
       button.setAttribute('aria-pressed', String(Boolean(existing)));
       button.onclick = async () => {
-        button.disabled = true;
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        button.setAttribute('aria-disabled', 'true');
         try {
           if (existing) {
             await api(resource + '/' + existing.id, 'DELETE');
@@ -45,7 +46,7 @@ async function loadDetail() {
           }
           showActions();
         } catch (error) { showError(error); }
-        finally { button.disabled = false; }
+        finally { button.removeAttribute('aria-disabled'); }
       };
     }
   }
@@ -73,7 +74,12 @@ async function loadDetail() {
   byId('review')?.addEventListener('submit', async event => {
     event.preventDefault();
     const text = byId('message').value.trim();
-    if (!text) return;
+    if (!text) {
+      byId('message').setCustomValidity('Введите текст комментария.');
+      byId('message').reportValidity();
+      byId('message').oninput = () => byId('message').setCustomValidity('');
+      return;
+    }
     const form = event.target;
     const button = form.querySelector('button');
     button.disabled = true;

@@ -30,8 +30,12 @@ async function loadProfile() {
       event.preventDefault();
       const value = key => byId(key).value.trim();
       const lines = key => value(key).split('\n').map(line => line.trim()).filter(Boolean);
-      if (['title', 'description', 'ingredients', 'steps'].some(key => !value(key))) {
-        byId('error').textContent = 'Заполните все текстовые поля.';
+      const empty = ['title', 'description', 'ingredients', 'steps'].find(key => !value(key));
+      if (empty) {
+        const field = byId(empty);
+        field.setCustomValidity('Введите текст в это поле.');
+        field.reportValidity();
+        field.oninput = () => field.setCustomValidity('');
         return;
       }
       const post = { userId: currentUser.id, title: value('title'), description: value('description'),
