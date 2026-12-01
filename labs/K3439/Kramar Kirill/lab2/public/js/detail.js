@@ -5,50 +5,50 @@ async function loadDetail() {
   const [reviews, likes, saved, following] = await Promise.all([
     api('comments'), api('likes'), currentUser ? api('saved') : [], currentUser ? api('following') : []
   ]);
-const listItems = items => items.map(item => '<li>' + esc(item) + '</li>').join('');
-function showComments() {
-  const comments = reviews.filter(comment => comment.recipeId === recipe.id);
-  byId('comments').innerHTML = comments.length ? comments.map(comment =>
-    `<li><strong>${esc(comment.name)}</strong><p>${esc(comment.text)}</p></li>`
-  ).join('') : '<li>Пока нет комментариев.</li>';
-}
-function showActions() {
-  byId('likes').textContent = 'Отметок «Нравится»: ' + likes.filter(row => row.recipeId === recipe.id).length;
-  if (!currentUser) return;
-  const actions = [
-    ['saved', saved, 'В избранное', 'Убрать из избранного'],
-    ['likes', likes, 'Нравится', 'Убрать лайк'],
-    ['following', following, 'Подписаться на автора', 'Отписаться']
-  ];
-  for (const [resource, rows, off, on] of actions) {
-    if (resource === 'following' && recipe.userId === currentUser.id) continue;
-    const existing = rows.find(row => row.userId === currentUser.id &&
-      (resource === 'following' ? row.authorId === recipe.userId : row.recipeId === recipe.id));
-    const id = resource === 'likes' ? 'liked' : resource;
-    let button = byId(id);
-    if (!button) {
-      button = document.createElement('button');
-      button.id = id;
-      button.className = 'btn btn-outline-success';
-      byId('actions').append(button);
-    }
-    button.textContent = existing ? on : off;
-    button.setAttribute('aria-pressed', String(Boolean(existing)));
-    button.onclick = async () => {
-      button.disabled = true;
-      try {
-        if (existing) {
-          await api(resource + '/' + existing.id, 'DELETE');
-          rows.splice(rows.indexOf(existing), 1);
-        } else {
-          rows.push(await api(resource, 'POST', { userId: currentUser.id, recipeId: recipe.id }));
-        }
-        showActions();
-      } catch (error) { showError(error); }
-      finally { button.disabled = false; }
-    };
+  const listItems = items => items.map(item => '<li>' + esc(item) + '</li>').join('');
+  function showComments() {
+    const comments = reviews.filter(comment => comment.recipeId === recipe.id);
+    byId('comments').innerHTML = comments.length ? comments.map(comment =>
+      `<li><strong>${esc(comment.name)}</strong><p>${esc(comment.text)}</p></li>`
+    ).join('') : '<li>Пока нет комментариев.</li>';
   }
-}
+  function showActions() {
+    byId('likes').textContent = 'Отметок «Нравится»: ' + likes.filter(row => row.recipeId === recipe.id).length;
+    if (!currentUser) return;
+    const actions = [
+      ['saved', saved, 'В избранное', 'Убрать из избранного'],
+      ['likes', likes, 'Нравится', 'Убрать лайк'],
+      ['following', following, 'Подписаться на автора', 'Отписаться']
+    ];
+    for (const [resource, rows, off, on] of actions) {
+      if (resource === 'following' && recipe.userId === currentUser.id) continue;
+      const existing = rows.find(row => row.userId === currentUser.id &&
+        (resource === 'following' ? row.authorId === recipe.userId : row.recipeId === recipe.id));
+      const id = resource === 'likes' ? 'liked' : resource;
+      let button = byId(id);
+      if (!button) {
+        button = document.createElement('button');
+        button.id = id;
+        button.className = 'btn btn-outline-success';
+        byId('actions').append(button);
+      }
+      button.textContent = existing ? on : off;
+      button.setAttribute('aria-pressed', String(Boolean(existing)));
+      button.onclick = async () => {
+        button.disabled = true;
+        try {
+          if (existing) {
+            await api(resource + '/' + existing.id, 'DELETE');
+            rows.splice(rows.indexOf(existing), 1);
+          } else {
+            rows.push(await api(resource, 'POST', { userId: currentUser.id, recipeId: recipe.id }));
+          }
+          showActions();
+        } catch (error) { showError(error); }
+        finally { button.disabled = false; }
+      };
+    }
+  }
   document.title = recipe.title + ' | Кулинарная тетрадь';
   byId('detail').innerHTML = `
     <h1>${esc(recipe.title)}</h1>
