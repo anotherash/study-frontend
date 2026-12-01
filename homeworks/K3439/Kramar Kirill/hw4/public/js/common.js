@@ -50,3 +50,8 @@ if (currentUser) {
   const login = document.querySelector('nav a[href="login.html"]');
   login.remove();
 }
+
+// У каждой декоративной иконки рядом есть видимая текстовая подпись.
+function icon(id) {
+  return `<svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#${id}"></use></svg>`;
+}

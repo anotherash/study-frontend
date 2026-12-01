@@ -16,11 +16,11 @@ async function loadDetail() {
     byId('likes').textContent = 'Отметок «Нравится»: ' + likes.filter(row => row.recipeId === recipe.id).length;
     if (!currentUser) return;
     const actions = [
-      ['saved', saved, 'В избранном'],
-      ['likes', likes, 'Нравится'],
-      ['following', following, 'Подписка на автора']
+      ['saved', saved, 'bookmark', 'В избранном'],
+      ['likes', likes, 'heart', 'Нравится'],
+      ['following', following, 'follow', 'Подписка на автора']
     ];
-    for (const [resource, rows, label] of actions) {
+    for (const [resource, rows, iconId, label] of actions) {
       if (resource === 'following' && recipe.userId === currentUser.id) continue;
       const existing = rows.find(row => row.userId === currentUser.id &&
         (resource === 'following' ? row.authorId === recipe.userId : row.recipeId === recipe.id));
@@ -30,9 +30,9 @@ async function loadDetail() {
         button = document.createElement('button');
         button.id = id;
         button.className = 'btn btn-outline-success';
+        button.innerHTML = icon(iconId) + ' ' + label;
         byId('actions').append(button);
       }
-      button.textContent = label;
       button.setAttribute('aria-pressed', String(Boolean(existing)));
       button.onclick = async () => {
         if (button.getAttribute('aria-disabled') === 'true') return;
@@ -53,7 +53,7 @@ async function loadDetail() {
   document.title = recipe.title + ' | Кулинарная тетрадь';
   byId('detail').innerHTML = `
     <h1>${esc(recipe.title)}</h1>
-    <p class="meta">${esc(recipe.author)} · ${esc(recipe.type)} · ${esc(recipe.level)} · ${esc(recipe.minutes)} мин</p>
+    <p class="meta">${esc(recipe.author)} · ${esc(recipe.type)} · ${esc(recipe.level)} · ${icon('clock')} ${esc(recipe.minutes)} мин</p>
     <p class="lead">${esc(recipe.description)}</p>
     ${recipe.image ? `<img class="detail-image rounded" src="${esc(recipe.image)}" alt="${esc(recipe.title)}">` : ''}
     <div class="row g-4 my-2">
@@ -64,7 +64,7 @@ async function loadDetail() {
       <div class="ratio ratio-16x9 mt-2"><iframe loading="lazy" title="Видео: ${esc(recipe.title)}" src="https://www.youtube-nocookie.com/embed/${recipe.video}" allowfullscreen></iframe></div>
       <a href="https://www.youtube.com/watch?v=${recipe.video}">Посмотреть на YouTube</a></details>` : ''}
     <p id="likes" role="status"></p><div id="actions" class="d-flex flex-wrap gap-2 mb-4"></div>
-    <h2 class="h3">Комментарии</h2><ul class="list-unstyled" id="comments" aria-live="polite"></ul>
+    <h2 class="h3">${icon('comment')} Комментарии</h2><ul class="list-unstyled" id="comments" aria-live="polite"></ul>
     ${currentUser ? `<form id="review"><label for="message" class="form-label">Ваш комментарий</label>
       <textarea class="form-control mb-2" id="message" required maxlength="1000"></textarea>
       <button class="btn btn-success">Добавить комментарий</button></form>`

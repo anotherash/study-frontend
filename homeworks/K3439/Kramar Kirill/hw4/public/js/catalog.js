@@ -17,7 +17,7 @@ function renderCatalog() {
         <p class="meta mb-2">${esc(r.type)} · ${esc(r.level)}</p>
         <h2 class="h4 card-title">${recipeLink(r)}</h2>
         <p>${esc(r.description)}</p>
-        <p class="meta mt-auto mb-0">${esc(r.author)} · ${esc(r.minutes)} мин</p>
+        <p class="meta mt-auto mb-0">${esc(r.author)} · ${icon('clock')} ${esc(r.minutes)} мин</p>
       </div></article></div>`).join('');
 }
 filters.addEventListener('input', renderCatalog);
