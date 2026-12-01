@@ -4,8 +4,9 @@ import { useRouter } from 'vue-router'
 import { useRecipes } from '../recipes'
 import RecipeForm from '../components/RecipeForm.vue'
 
-const router = useRouter()
 import { useSession } from '../composables/useSession'
+
+const router = useRouter()
 const { user } = useSession()
 const store = useRecipes()
 const saving = ref(false)
