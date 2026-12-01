@@ -62,6 +62,7 @@ li + li { margin-top: .4rem; }
 .form-select { appearance: auto; background-image: none; }
 .form-control:focus, .form-select:focus { border-color: var(--focus); box-shadow: none; }
 .btn-success, .btn-outline-success, .btn-outline-secondary {
+  transition: none;
   --bs-btn-border-color: var(--accent);
   --bs-btn-hover-bg: var(--accent);
   --bs-btn-hover-color: var(--on-accent);
