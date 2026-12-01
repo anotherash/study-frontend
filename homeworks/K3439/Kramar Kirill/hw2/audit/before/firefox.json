@@ -1,0 +1,99 @@
+{
+  "index": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      }
+    ]
+  },
+  "register": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      }
+    ]
+  },
+  "login": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      }
+    ]
+  },
+  "profile": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      },
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "Регистрация"
+      }
+    ]
+  },
+  "recipe": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      }
+    ]
+  },
+  "profile-member": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      }
+    ]
+  },
+  "recipe-member": {
+    "tool": "accessibility",
+    "version": "161.0",
+    "issues": [
+      {
+        "type": "CONTRAST",
+        "role": "link",
+        "name": "К содержанию"
+      },
+      {
+        "type": "CONTRAST",
+        "role": "button",
+        "name": "В избранное"
+      },
+      {
+        "type": "CONTRAST",
+        "role": "button",
+        "name": "Нравится"
+      },
+      {
+        "type": "CONTRAST",
+        "role": "button",
+        "name": "Подписаться на автора"
+      }
+    ]
+  }
+}
