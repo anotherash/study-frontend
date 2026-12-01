@@ -5,6 +5,8 @@ import { useRecipes } from '../recipes'
 import RecipeForm from '../components/RecipeForm.vue'
 
 const router = useRouter()
+import { useSession } from '../composables/useSession'
+const { user } = useSession()
 const store = useRecipes()
 const saving = ref(false)
 const error = ref('')
@@ -13,8 +15,8 @@ async function save(recipe) {
   saving.value = true
   error.value = ''
   try {
-    await store.add(recipe)
-    await router.push('/')
+    const created = await store.add({ ...recipe, userId:user.value.id })
+    await router.push({ name:'recipe', params:{ id:created.id } })
   } catch { error.value = 'Не удалось сохранить рецепт. Попробуйте ещё раз.' }
   finally { saving.value = false }
 }
