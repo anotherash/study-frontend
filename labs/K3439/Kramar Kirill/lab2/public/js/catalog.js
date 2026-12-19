@@ -1,16 +1,12 @@
-let allRecipes = [];
 const filters = byId('filters');
-function renderCatalog() {
-  const query = byId('query').value.trim().toLowerCase();
-  const ingredient = byId('ingredient').value.trim().toLowerCase();
-  const found = allRecipes.filter(r =>
-    r.title.toLowerCase().includes(query) &&
-    r.ingredients.some(item => item.toLowerCase().includes(ingredient)) &&
-    (!byId('type').value || r.type === byId('type').value) &&
-    (!byId('level').value || r.level === byId('level').value)
-  );
-  byId('count').textContent = found.length ? 'Найдено рецептов: ' + found.length : 'Ничего не найдено. Измените или сбросьте фильтры.';
-  byId('cards').innerHTML = found.map(r => `
+const pageSize = 2;
+let page = 1;
+let total = 0;
+let requestNumber = 0;
+let inputTimer;
+
+function renderCatalog(recipes) {
+  byId('cards').innerHTML = recipes.map(r => `
     <div class="col-12 col-md-6 col-lg-4"><article class="card h-100">
       ${r.image ? `<img class="card-img-top" src="${esc(r.image)}" alt="${esc(r.title)}">` : ''}
       <div class="card-body d-flex flex-column">
@@ -19,12 +15,43 @@ function renderCatalog() {
         <p>${esc(r.description)}</p>
         <p class="meta mt-auto mb-0">${esc(r.author)} · ${esc(r.minutes)} мин</p>
       </div></article></div>`).join('');
+  byId('count').textContent = total ? 'Найдено рецептов: ' + total : 'Ничего не найдено. Измените или сбросьте фильтры.';
+  byId('page-status').textContent = total ? `Страница ${page} из ${Math.ceil(total / pageSize)}` : '';
+  byId('previous').disabled = page <= 1;
+  byId('next').disabled = page * pageSize >= total;
 }
-filters.addEventListener('input', renderCatalog);
-filters.addEventListener('reset', () => requestAnimationFrame(renderCatalog));
-filters.addEventListener('submit', event => event.preventDefault());
-byId('count').textContent = 'Загрузка рецептов…';
-api('recipes').then(result => { allRecipes = result; renderCatalog(); }).catch(error => {
-  byId('count').textContent = '';
-  showError(error);
+
+async function loadCatalog() {
+  const ownRequest = ++requestNumber;
+  const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+  for (const [field, input] of [['title', 'query'], ['type', 'type'], ['level', 'level'], ['ingredient', 'ingredient']]) {
+    const value = byId(input).value.trim();
+    if (value) params.set(field, value);
+  }
+  byId('count').textContent = 'Загрузка рецептов…';
+  try {
+    const result = await api('recipes?' + params, 'GET', undefined, true);
+    if (ownRequest !== requestNumber) return;
+    total = result.total;
+    renderCatalog(result.data);
+  } catch (error) {
+    if (ownRequest !== requestNumber) return;
+    byId('count').textContent = '';
+    showError(error);
+  }
+}
+
+filters.addEventListener('input', () => {
+  page = 1;
+  clearTimeout(inputTimer);
+  inputTimer = setTimeout(loadCatalog, 200);
 });
+filters.addEventListener('reset', () => {
+  page = 1;
+  clearTimeout(inputTimer);
+  requestAnimationFrame(loadCatalog);
+});
+filters.addEventListener('submit', event => event.preventDefault());
+byId('previous').addEventListener('click', () => { if (page > 1) { page--; loadCatalog(); } });
+byId('next').addEventListener('click', () => { if (page * pageSize < total) { page++; loadCatalog(); } });
+loadCatalog();

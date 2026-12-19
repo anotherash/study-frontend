@@ -17,11 +17,15 @@ const resources = ['recipes', 'comments', 'likes', 'saved', 'following'];
 const relations = ['likes', 'saved', 'following'];
 const privateLists = ['saved', 'following'];
 const clean = value => typeof value === 'string' ? value.trim() : '';
+const searchFields = ['title', 'type', 'level', 'ingredient', 'page', 'limit'];
 
 // Разрешаем только маршруты приложения. Права проверяет json-server-auth.
 app.use('/api', (req, res, next) => {
   const [, resource, id, extra] = req.path.split('/');
-  if (extra !== undefined || Object.keys(req.query).length) return res.sendStatus(404);
+  if (extra !== undefined) return res.sendStatus(404);
+  if (Object.keys(req.query).length &&
+      !(resource === 'recipes' && !id && req.method === 'GET' &&
+        Object.keys(req.query).every(key => searchFields.includes(key)))) return res.sendStatus(404);
   if (!id && ['register', 'login'].includes(resource) && req.method === 'POST') {
     const { email, password, name } = req.body;
     if (!clean(email) || typeof password !== 'string' || (resource === 'register' && !clean(name))) {
@@ -43,6 +47,24 @@ app.use('/api', (req, res, next) => {
 }, auth, (req, res, next) => {
   const [, resource, id] = req.path.split('/');
   const userId = req.claims?.sub;
+  if (req.method === 'GET' && resource === 'recipes' && !id && Object.keys(req.query).length) {
+    const page = Number(req.query.page || 1);
+    const limit = Number(req.query.limit || 2);
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 50 ||
+        ['title', 'type', 'level', 'ingredient'].some(key => req.query[key] !== undefined && typeof req.query[key] !== 'string')) {
+      return res.sendStatus(400);
+    }
+    const title = clean(req.query.title).toLocaleLowerCase('ru');
+    const ingredient = clean(req.query.ingredient).toLocaleLowerCase('ru');
+    const found = app.db.get('recipes').value().filter(recipe =>
+      recipe.title.toLocaleLowerCase('ru').includes(title) &&
+      (!req.query.type || recipe.type === req.query.type) &&
+      (!req.query.level || recipe.level === req.query.level) &&
+      recipe.ingredients.some(item => item.toLocaleLowerCase('ru').includes(ingredient))
+    );
+    res.set('X-Total-Count', String(found.length));
+    return res.json(found.slice((page - 1) * limit, page * limit));
+  }
   if (req.method === 'GET' && privateLists.includes(resource)) {
     const own = app.db.get(resource).value().filter(row => String(row.userId) === userId);
     if (!id) return res.json(own);

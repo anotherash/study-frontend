@@ -3,7 +3,7 @@ const session = JSON.parse(sessionStorage.getItem(sessionKey) || 'null');
 const currentUser = session?.user;
 const byId = id => document.getElementById(id);
 
-async function api(path, method = 'GET', body) {
+async function api(path, method = 'GET', body, includeTotal = false) {
   const headers = {};
   if (session) headers.Authorization = 'Bearer ' + session.accessToken;
   if (body) headers['Content-Type'] = 'application/json';
@@ -24,7 +24,8 @@ async function api(path, method = 'GET', body) {
       : response.status === 404 ? 'Рецепт не найден.' : 'Сервер отклонил запрос. Попробуйте ещё раз.';
     throw new Error(message);
   }
-  return response.json();
+  const data = await response.json();
+  return includeTotal ? { data, total: Number(response.headers.get('X-Total-Count')) } : data;
 }
 function showError(error) {
   let box = byId('page-error');
