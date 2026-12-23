@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { useRecipes } from '../recipes'
 import RecipeCard from '../components/RecipeCard.vue'
 
@@ -12,13 +12,20 @@ const query = ref('')
 const type = ref('')
 const level = ref('')
 const ingredient = ref('')
-const { loading, error, load } = useLoad(() => store.load())
+const page = ref(1)
+const pageSize = 2
+const { loading, error, load } = useLoad(() => store.load({
+  title: query.value, type: type.value, level: level.value, ingredient: ingredient.value
+}, page.value, pageSize))
+let inputTimer
+watch([query, type, level, ingredient], () => {
+  page.value = 1
+  clearTimeout(inputTimer)
+  inputTimer = setTimeout(load, 200)
+})
 function reset() { query.value = type.value = level.value = ingredient.value = '' }
-const filtered = computed(() => store.items.filter(recipe =>
-  recipe.title.toLowerCase().includes(query.value.trim().toLowerCase()) &&
-  (!type.value || recipe.type === type.value) && (!level.value || recipe.level === level.value) &&
-  recipe.ingredients.some(item => item.toLowerCase().includes(ingredient.value.trim().toLowerCase()))
-))
+function previous() { if (page.value > 1) { page.value--; load() } }
+function next() { if (page.value * pageSize < store.total) { page.value++; load() } }
 </script>
 
 <template>
@@ -34,11 +41,16 @@ const filtered = computed(() => store.items.filter(recipe =>
     </div>
   </form>
   <LoadStatus :loading="loading" :error="error" @retry="load">
-    <p role="status" class="meta">{{ filtered.length ? 'Найдено рецептов: ' + filtered.length : 'Ничего не найдено.' }}</p>
+    <p role="status" class="meta">{{ store.total ? 'Найдено рецептов: ' + store.total : 'Ничего не найдено.' }}</p>
     <div class="row g-4">
-      <div v-for="recipe in filtered" :key="recipe.id" class="col-12 col-md-6 col-lg-4">
+      <div v-for="recipe in store.items" :key="recipe.id" class="col-12 col-md-6 col-lg-4">
         <RecipeCard :recipe="recipe" />
       </div>
     </div>
+    <nav v-if="store.total > pageSize" aria-label="Страницы каталога" class="d-flex align-items-center gap-3 mt-4">
+      <button class="btn btn-outline-secondary" :disabled="page === 1" @click="previous">Назад</button>
+      <span>Страница {{ page }} из {{ Math.ceil(store.total / pageSize) }}</span>
+      <button class="btn btn-outline-secondary" :disabled="page * pageSize >= store.total" @click="next">Вперёд</button>
+    </nav>
   </LoadStatus>
 </template>

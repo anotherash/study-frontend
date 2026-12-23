@@ -3,5 +3,5 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   plugins: [vue()],
-  server: { proxy: { '/api': 'http://127.0.0.1:3186' } }
+  server: { proxy: { '/api': `http://127.0.0.1:${process.env.RECIPES_API_PORT || 3186}` } }
 })
