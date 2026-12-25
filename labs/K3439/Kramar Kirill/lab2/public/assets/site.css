@@ -13,6 +13,12 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.3rem); }
 .card-title a, main a { color: var(--leaf); }
 .card-title a { text-decoration-thickness: 1px; text-underline-offset: .15em; }
 .btn-success { --bs-btn-bg: var(--leaf); --bs-btn-border-color: var(--leaf); }
+.btn-outline-success {
+  --bs-btn-color: var(--leaf);
+  --bs-btn-border-color: var(--leaf);
+  --bs-btn-hover-bg: var(--leaf);
+  --bs-btn-hover-border-color: var(--leaf);
+}
 .auth { max-width: 470px; }
 .meta { color: #526459; font-size: .92rem; }
 li + li { margin-top: .4rem; }
