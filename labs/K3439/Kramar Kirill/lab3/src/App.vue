@@ -3,7 +3,7 @@ import { useSession } from './composables/useSession'
 const { user } = useSession()
 </script>
 <template>
-  <a class="skip-link" href="#main">К содержанию</a>
+  <a class="skip-link visually-hidden-focusable" href="#main">К содержанию</a>
   <header class="site-nav">
     <div class="container py-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
       <RouterLink class="brand text-decoration-none" to="/">Кулинарная тетрадь</RouterLink>

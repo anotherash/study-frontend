@@ -76,10 +76,16 @@ li + li { margin-top: .4rem; }
 .btn[aria-pressed="true"]::before { content: "✓" / ""; margin-right: .4em; }
 .text-danger { color: var(--error) !important; }
 .alert-danger { --bs-alert-bg: var(--error-surface); --bs-alert-color: var(--error); --bs-alert-border-color: var(--error); }
-.skip-link {
-  display: block;
-  width: fit-content;
-  margin: .25rem auto .25rem max(1rem, calc((100% - 1096px) / 2));
+.skip-link:focus {
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  z-index: 10;
+  padding: .5rem 1rem;
+  background: white;
+  color: #123b29;
+  outline: 3px solid currentColor;
+  border-radius: .375rem;
 }
 :focus-visible, .btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible {
   outline: 3px solid var(--focus);
