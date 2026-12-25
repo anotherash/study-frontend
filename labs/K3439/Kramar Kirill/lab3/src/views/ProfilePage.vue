@@ -8,10 +8,10 @@ const router = useRouter()
 const { user, logout } = useSession()
 const saved = ref([]), posts = ref([]), following = ref([])
 const { loading, error, load } = useLoad(async () => {
-  const [recipes, bookmarks, authors] = await Promise.all(['recipes','saved','following'].map(path => api.get(path)))
-  saved.value = recipes.data.filter(r => bookmarks.data.some(b => b.recipeId === r.id))
-  posts.value = recipes.data.filter(r => r.userId === user.value.id)
-  following.value = authors.data
+  const { data } = await api.get('profile')
+  saved.value = data.saved
+  posts.value = data.posts
+  following.value = data.following
 })
 function leave() { logout(); router.replace('/') }
 </script>

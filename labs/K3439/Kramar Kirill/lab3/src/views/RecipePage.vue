@@ -1,24 +1,21 @@
 <script setup>
-import { reactive, ref } from 'vue'
-import { api, useSession } from '../composables/useSession'
+import { ref } from 'vue'
+import { api } from '../composables/useSession'
 import { useLoad } from '../composables/useLoad'
 import LoadStatus from '../components/LoadStatus.vue'
 import RecipeIcon from '../components/RecipeIcon.vue'
 import RecipeActions from '../components/RecipeActions.vue'
 import RecipeComments from '../components/RecipeComments.vue'
 const props = defineProps({ id:String })
-const { user } = useSession()
-const recipe = ref(null), comments = ref([]), showVideo = ref(false)
-const relations = reactive({ likes:[], saved:[], following:[] })
+const recipe = ref(null), showVideo = ref(false)
 const { loading, error, load } = useLoad(async () => {
-  const [detail, reviews, likes, saved, following] = await Promise.all([
-    api.get('recipes/' + encodeURIComponent(props.id)), api.get('comments'), api.get('likes'),
-    user.value ? api.get('saved') : null, user.value ? api.get('following') : null
-  ])
-  recipe.value = detail.data
-  comments.value = reviews.data.filter(c => c.recipeId === props.id)
-  Object.assign(relations, { likes:likes.data, saved:saved?.data || [], following:following?.data || [] })
+  const { data } = await api.get('recipes/' + encodeURIComponent(props.id))
+  recipe.value = data
 })
+function updateAction(key, id) {
+  recipe.value.relations[key] = id
+  if (key === 'likes') recipe.value.likeCount += id ? 1 : -1
+}
 </script>
 <template>
   <RouterLink to="/">К каталогу</RouterLink>
@@ -36,8 +33,8 @@ const { loading, error, load } = useLoad(async () => {
         <div v-if="showVideo" class="ratio ratio-16x9"><iframe :src="'https://www.youtube-nocookie.com/embed/' + recipe.video" :title="'Видео: ' + recipe.title" allowfullscreen></iframe></div>
         <a :href="'https://www.youtube.com/watch?v=' + recipe.video">Посмотреть на YouTube</a>
       </details>
-      <RecipeActions :recipe="recipe" :relations="relations" @change="(key, rows) => relations[key] = rows" />
-      <RecipeComments :recipe-id="id" :comments="comments" @added="comments.push($event)" />
+      <RecipeActions :recipe="recipe" @change="updateAction" />
+      <RecipeComments :recipe-id="id" :comments="recipe.comments" @added="recipe.comments.push($event)" />
     </article>
   </LoadStatus>
 </template>

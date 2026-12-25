@@ -36,6 +36,11 @@ app.use('/api', (req, res, next) => {
     if (resource === 'register') req.body.name = clean(name).slice(0, 60);
     return next();
   }
+  if (resource === 'profile') {
+    if (id || req.method !== 'GET') return res.sendStatus(405);
+    req.url = '/660/profile';
+    return next();
+  }
   if (!resources.includes(resource)) return res.sendStatus(404);
   const read = req.method === 'GET';
   const create = req.method === 'POST' && !id;
@@ -43,11 +48,41 @@ app.use('/api', (req, res, next) => {
   if (!(read || create || remove)) return res.sendStatus(405);
   if (id && !app.db.get(resource).getById(id).value()) return res.sendStatus(404);
   // 660: чтение личного списка после входа. 644: запись только от имени владельца.
-  req.url = '/' + (read && privateLists.includes(resource) ? '660' : '644') + req.url;
+  const personalDetail = resource === 'recipes' && id && req.headers.authorization;
+  req.url = '/' + (read && (privateLists.includes(resource) || personalDetail) ? '660' : '644') + req.url;
   next();
 }, auth, (req, res, next) => {
   const [, resource, id] = req.path.split('/');
   const userId = req.claims?.sub;
+  const own = row => userId != null && String(row.userId) === userId;
+  if (resource === 'profile') {
+    if (!userId) return res.sendStatus(401);
+    const recipes = app.db.get('recipes').value();
+    const savedIds = new Set(app.db.get('saved').value().filter(own).map(row => row.recipeId));
+    const summary = ({ id, title }) => ({ id, title });
+    res.set('Cache-Control', 'private, no-store');
+    return res.json({
+      posts: recipes.filter(own).map(summary),
+      saved: recipes.filter(recipe => savedIds.has(recipe.id)).map(summary),
+      following: app.db.get('following').value().filter(own)
+    });
+  }
+  if (req.method === 'GET' && resource === 'recipes' && id) {
+    const recipe = app.db.get('recipes').getById(id).value();
+    const forRecipe = row => row.recipeId === recipe.id;
+    const likes = app.db.get('likes').value().filter(forRecipe);
+    res.set('Cache-Control', 'private, no-store');
+    return res.json({
+      ...recipe,
+      comments: app.db.get('comments').value().filter(forRecipe),
+      likeCount: likes.length,
+      relations: {
+        likes: likes.find(own)?.id ?? null,
+        saved: app.db.get('saved').value().find(row => own(row) && forRecipe(row))?.id ?? null,
+        following: app.db.get('following').value().find(row => own(row) && row.authorId === recipe.userId)?.id ?? null
+      }
+    });
+  }
   if (req.method === 'GET' && resource === 'recipes' && !id && Object.keys(req.query).length) {
     const page = Number(req.query.page || 1);
     const limit = Number(req.query.limit || 2);
@@ -67,9 +102,9 @@ app.use('/api', (req, res, next) => {
     return res.json(found.slice((page - 1) * limit, page * limit));
   }
   if (req.method === 'GET' && privateLists.includes(resource)) {
-    const own = app.db.get(resource).value().filter(row => String(row.userId) === userId);
-    if (!id) return res.json(own);
-    const row = own.find(item => String(item.id) === id);
+    const rows = app.db.get(resource).value().filter(own);
+    if (!id) return res.json(rows);
+    const row = rows.find(item => String(item.id) === id);
     return row ? res.json(row) : res.sendStatus(404);
   }
   // У социального действия нет дочерних записей. Удаляем только проверенную связь.
