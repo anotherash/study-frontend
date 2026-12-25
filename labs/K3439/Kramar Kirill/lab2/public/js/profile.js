@@ -5,13 +5,13 @@ async function loadProfile() {
   if (!currentUser) {
     byId('profile').innerHTML = '<p>Войдите, чтобы открыть избранное, публикации и подписки.</p><a class="btn btn-success" href="login.html">Войти</a> <a class="btn btn-outline-success" href="register.html">Регистрация</a>';
   } else {
-    const [allRecipes, saved, following] = await Promise.all(['recipes', 'saved', 'following'].map(path => api(path)));
+    const { saved, posts, following } = await api('profile');
     const followedNames = following.map(row => row.author);
     byId('profile').innerHTML = `
       <p>${esc(currentUser.name)} · ${esc(currentUser.email)} <button id="logout" class="btn btn-sm btn-outline-secondary ms-2">Выйти</button></p>
       <div class="row g-3 my-3">
-        <section class="col-md-4"><div class="card h-100 p-3"><h2 class="h4">Избранное</h2>${recipeList(allRecipes.filter(r => saved.some(row => row.recipeId === r.id)), 'Сохранённых рецептов пока нет.')}</div></section>
-        <section class="col-md-4"><div class="card h-100 p-3"><h2 class="h4">Мои публикации</h2>${recipeList(allRecipes.filter(r => r.userId === currentUser.id), 'Вы ещё не публиковали рецепты.')}</div></section>
+        <section class="col-md-4"><div class="card h-100 p-3"><h2 class="h4">Избранное</h2>${recipeList(saved, 'Сохранённых рецептов пока нет.')}</div></section>
+        <section class="col-md-4"><div class="card h-100 p-3"><h2 class="h4">Мои публикации</h2>${recipeList(posts, 'Вы ещё не публиковали рецепты.')}</div></section>
         <section class="col-md-4"><div class="card h-100 p-3"><h2 class="h4">Подписки</h2>${followedNames.length ? '<ul>' + followedNames.map(name => '<li>' + esc(name) + '</li>').join('') + '</ul>' : '<p>Вы пока ни на кого не подписаны.</p>'}</div></section>
       </div>
       <details><summary>Опубликовать рецепт</summary>

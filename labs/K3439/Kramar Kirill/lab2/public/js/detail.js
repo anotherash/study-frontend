@@ -2,28 +2,24 @@ async function loadDetail() {
   const id = new URLSearchParams(location.search).get('id');
   if (!id) throw new Error('Рецепт не найден.');
   const recipe = await api('recipes/' + encodeURIComponent(id));
-  const [reviews, likes, saved, following] = await Promise.all([
-    api('comments'), api('likes'), currentUser ? api('saved') : [], currentUser ? api('following') : []
-  ]);
+  const { comments, relations } = recipe;
   const listItems = items => items.map(item => '<li>' + esc(item) + '</li>').join('');
   function showComments() {
-    const comments = reviews.filter(comment => comment.recipeId === recipe.id);
     byId('comments').innerHTML = comments.length ? comments.map(comment =>
       `<li><strong>${esc(comment.name)}</strong><p>${esc(comment.text)}</p></li>`
     ).join('') : '<li>Пока нет комментариев.</li>';
   }
   function showActions() {
-    byId('likes').textContent = 'Отметок «Нравится»: ' + likes.filter(row => row.recipeId === recipe.id).length;
+    byId('likes').textContent = 'Отметок «Нравится»: ' + recipe.likeCount;
     if (!currentUser) return;
     const actions = [
-      ['saved', saved, 'В избранное', 'Убрать из избранного'],
-      ['likes', likes, 'Нравится', 'Убрать лайк'],
-      ['following', following, 'Подписаться на автора', 'Отписаться']
+      ['saved', 'В избранное', 'Убрать из избранного'],
+      ['likes', 'Нравится', 'Убрать лайк'],
+      ['following', 'Подписаться на автора', 'Отписаться']
     ];
-    for (const [resource, rows, off, on] of actions) {
+    for (const [resource, off, on] of actions) {
       if (resource === 'following' && recipe.userId === currentUser.id) continue;
-      const existing = rows.find(row => row.userId === currentUser.id &&
-        (resource === 'following' ? row.authorId === recipe.userId : row.recipeId === recipe.id));
+      const existing = relations[resource];
       const id = resource === 'likes' ? 'liked' : resource;
       let button = byId(id);
       if (!button) {
@@ -38,11 +34,12 @@ async function loadDetail() {
         button.disabled = true;
         try {
           if (existing) {
-            await api(resource + '/' + existing.id, 'DELETE');
-            rows.splice(rows.indexOf(existing), 1);
+            await api(resource + '/' + existing, 'DELETE');
+            relations[resource] = null;
           } else {
-            rows.push(await api(resource, 'POST', { userId: currentUser.id, recipeId: recipe.id }));
+            relations[resource] = (await api(resource, 'POST', { userId: currentUser.id, recipeId: recipe.id })).id;
           }
+          if (resource === 'likes') recipe.likeCount += existing ? -1 : 1;
           showActions();
         } catch (error) { showError(error); }
         finally { button.disabled = false; }
@@ -78,7 +75,7 @@ async function loadDetail() {
     const button = form.querySelector('button');
     button.disabled = true;
     try {
-      reviews.push(await api('comments', 'POST', { userId: currentUser.id, recipeId: recipe.id, text }));
+      comments.push(await api('comments', 'POST', { userId: currentUser.id, recipeId: recipe.id, text }));
       form.reset();
       showComments();
     } catch (error) { showError(error); }
