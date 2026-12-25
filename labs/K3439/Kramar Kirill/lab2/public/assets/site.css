@@ -17,3 +17,15 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.3rem); }
 .meta { color: #526459; font-size: .92rem; }
 li + li { margin-top: .4rem; }
 :focus-visible { outline: 3px solid #aa5700; outline-offset: 3px; }
+
+.skip-link:focus {
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  z-index: 10;
+  padding: .5rem 1rem;
+  background: white;
+  color: #123b29;
+  outline: 3px solid currentColor;
+  border-radius: .375rem;
+}
